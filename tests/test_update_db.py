@@ -21,6 +21,16 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = REPO_ROOT / ".claude" / "hooks" / "update-db.py"
 
 
+def clean_env(**extra):
+    """Subprocess env without Fluent/Claude path overrides, so a learner's
+    FLUENT_DATA_DIR / FLUENT_RESULTS_DIR / CLAUDE_PROJECT_DIR can never point
+    a test at real data."""
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("FLUENT_DATA_DIR", "FLUENT_RESULTS_DIR", "CLAUDE_PROJECT_DIR", "CLAUDE_PLUGIN_ROOT")}
+    env.update(extra)
+    return env
+
+
 def make_fixtures(data_dir: Path):
     (data_dir / "learner-profile.json").write_text(json.dumps({
         "learner": {"name": "Test", "target_language": "Dutch",
@@ -158,7 +168,7 @@ class UpdateDbSmokeTest(unittest.TestCase):
             ["python3", str(SCRIPT)],
             input=json.dumps(payload).encode(),
             cwd=str(self.tmp),
-            capture_output=True,
+            capture_output=True, env=clean_env(),
         )
         return proc
 
@@ -260,7 +270,7 @@ class UpdateDbSmokeTest(unittest.TestCase):
         proc = subprocess.run(
             ["python3", str(SCRIPT)],
             input=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-            cwd=str(self.tmp), capture_output=True,
+            cwd=str(self.tmp), capture_output=True, env=clean_env(),
         )
         self.assertEqual(proc.returncode, 0, msg=proc.stderr)
         item = self._load("spaced-repetition.json")["items"]["vocab_een"]

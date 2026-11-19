@@ -6,6 +6,7 @@ Usage:
     python3 tests/test_read_db.py
 """
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -14,6 +15,16 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = REPO_ROOT / ".claude" / "hooks" / "read-db.py"
+
+
+def clean_env(**extra):
+    """Subprocess env without Fluent/Claude path overrides, so a learner's
+    FLUENT_DATA_DIR / FLUENT_RESULTS_DIR / CLAUDE_PROJECT_DIR can never point
+    a test at real data."""
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("FLUENT_DATA_DIR", "FLUENT_RESULTS_DIR", "CLAUDE_PROJECT_DIR", "CLAUDE_PLUGIN_ROOT")}
+    env.update(extra)
+    return env
 
 # All in the past so they are due regardless of when the test runs.
 ITEMS = {
@@ -47,8 +58,9 @@ class ReadDbTest(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def _run(self, *args):
-        proc = subprocess.run(["python3", str(SCRIPT), *args], cwd=str(self.tmp), capture_output=True)
+    def _run(self, *args, **env):
+        proc = subprocess.run(["python3", str(SCRIPT), *args], cwd=str(self.tmp),
+                              capture_output=True, env=clean_env(**env))
         self.assertEqual(proc.returncode, 0, msg=proc.stderr)
         return json.loads(proc.stdout.decode("utf-8"))
 
@@ -93,6 +105,22 @@ class ReadDbTest(unittest.TestCase):
         self.assertEqual(len(out["computed"]["due_rounds"]), 3)
         self.assertNotIn("solo2", out["due_items"])
 
+    def test_paths_default_to_cwd(self):
+        out = self._run()
+        self.assertEqual(Path(out["computed"]["data_dir"]), (self.tmp / "data").resolve())
+        self.assertEqual(Path(out["computed"]["results_dir"]), (self.tmp / "results").resolve())
+
+    def test_results_dir_follows_project_dir(self):
+        project = self.tmp / "project"
+        out = self._run(CLAUDE_PROJECT_DIR=str(project))
+        self.assertEqual(Path(out["computed"]["results_dir"]), (project / "results").resolve())
+
+    def test_env_overrides_paths(self):
+        shutil.copytree(self.tmp / "data", self.tmp / "vault" / "data")
+        out = self._run("--due", FLUENT_DATA_DIR=str(self.tmp / "vault" / "data"),
+                        FLUENT_RESULTS_DIR=str(self.tmp / "vault" / "results"))
+        self.assertEqual(Path(out["computed"]["data_dir"]), (self.tmp / "vault" / "data").resolve())
+        self.assertEqual(Path(out["computed"]["results_dir"]), (self.tmp / "vault" / "results").resolve())
 
 if __name__ == "__main__":
     unittest.main()

@@ -7,12 +7,17 @@ Data directory resolution precedence:
   3. ./data if ./data/learner-profile.json exists (clone mode, in-repo cwd)
   4. ~/.claude/fluent-data (plugin-mode fallback)
 
+Results directory (session markdown reports) resolution precedence:
+  1. $FLUENT_RESULTS_DIR if set (absolutized)
+  2. $CLAUDE_PROJECT_DIR/results if CLAUDE_PROJECT_DIR is set
+  3. ./results
+
 Plugin-root resolution precedence:
   1. $CLAUDE_PLUGIN_ROOT if set
   2. $CLAUDE_PROJECT_DIR if set
   3. parent of this file's .claude/ dir (dev-run fallback)
 
-Pure resolvers (data_dir / plugin_root / backups_dir) do not create directories.
+Pure resolvers (data_dir / results_dir / plugin_root / backups_dir) do not create directories.
 Call ensure_data_dir() before writing.
 """
 from __future__ import annotations
@@ -64,6 +69,18 @@ def ensure_data_dir() -> Path:
     d = data_dir()
     d.mkdir(parents=True, exist_ok=True)
     return d
+
+
+@lru_cache(maxsize=1)
+def results_dir() -> Path:
+    """Resolve the directory for session markdown reports (pure — does not create it)."""
+    env = os.environ.get("FLUENT_RESULTS_DIR")
+    if env:
+        return Path(env).expanduser().resolve()
+    project = os.environ.get("CLAUDE_PROJECT_DIR")
+    if project:
+        return (Path(project) / "results").resolve()
+    return (Path.cwd() / "results").resolve()
 
 
 @lru_cache(maxsize=1)

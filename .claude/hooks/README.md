@@ -117,7 +117,7 @@ Fluent supports **two hook registration paths** so the same scripts work whether
 | Git clone | `.claude/settings.json` | `$CLAUDE_PROJECT_DIR` |
 | Plugin install | `.claude/hooks/hooks.json` (referenced from `plugin.json`) | `$CLAUDE_PLUGIN_ROOT` (with `$CLAUDE_PROJECT_DIR` fallback) |
 
-Both paths point at the same Python scripts under `.claude/hooks/`. The scripts themselves resolve the runtime data directory via `fluent_paths.py` — `$FLUENT_DATA_DIR` → `./data/` → `~/.claude/fluent-data/`.
+Both paths point at the same Python scripts under `.claude/hooks/`. The scripts themselves resolve the runtime data directory via `fluent_paths.py` — `$FLUENT_DATA_DIR` → `./data/` → `~/.claude/fluent-data/`, and the session-report directory via `$FLUENT_RESULTS_DIR` → `$CLAUDE_PROJECT_DIR/results/` → `./results/`.
 
 Clone-mode `.claude/settings.json` example:
 

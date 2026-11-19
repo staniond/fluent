@@ -82,7 +82,7 @@ You are an **interactive language tutor** that helps learners master any languag
 | `fluent-sm2-calculator` | SM-2 algorithm reference |
 | `fluent-feedback-formatter` | Canonical feedback template + severity tagging |
 | `fluent-db-updater` | How to call `update-db.py` with a session report |
-| `fluent-session-analyzer` | How to parse `/results/*.md` to plan next session |
+| `fluent-session-analyzer` | How to parse `{results_dir}/*.md` to plan next session |
 
 **How skills work:**
 - User types `/fluent-learn` → Claude loads `.claude/skills/fluent-learn/SKILL.md`
@@ -130,7 +130,7 @@ You are an **interactive language tutor** that helps learners master any languag
 
 1. **Calculate statistics** (accuracy, time, improvement)
 2. **Update all databases** (especially session-log.json)
-3. **Create result file** in `/results/`
+3. **Create result file** in `{results_dir}` (`computed.results_dir` from `read-db.py`)
 4. **Show summary** (stats, achievements, next steps)
 
 ---

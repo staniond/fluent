@@ -1,11 +1,11 @@
 # Session Result File Template
 
-Every practice skill saves its session to `/results/fluent-{skill}-session-{NNN}.md`. The `fluent-session-analyzer` skill parses these files to plan future sessions — so the format must be consistent.
+Every practice skill saves its session to `{results_dir}/fluent-{skill}-session-{NNN}.md`, where `{results_dir}` is `computed.results_dir` from `read-db.py` (`$FLUENT_RESULTS_DIR` if set, else `results/` in the project). The `fluent-session-analyzer` skill parses these files to plan future sessions — so the format must be consistent.
 
 ## File naming
 
 ```
-/results/fluent-{skill}-session-{NNN}.md
+{results_dir}/fluent-{skill}-session-{NNN}.md
 ```
 
 Examples:

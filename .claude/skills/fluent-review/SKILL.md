@@ -25,7 +25,7 @@ Skip this skill when the queue is empty — suggest `/fluent-vocab` or `/fluent-
 python3 "${CLAUDE_PLUGIN_ROOT:-${CLAUDE_PROJECT_DIR:-.}}/.claude/hooks/read-db.py" --due
 ```
 
-`--due` returns only what a review needs (compact JSON, a few KB): `learner` (name, level, streak), `computed` (`today`, `next_session_id`, `due_reviews_count`, `streak_active`), `rounds`, `due_items` and `upcoming` counts. Don't use the full `read-db.py` output here — it is well over 100KB.
+`--due` returns only what a review needs (compact JSON, a few KB): `learner` (name, level, streak), `computed` (`today`, `next_session_id`, `due_reviews_count`, `streak_active`, `results_dir`), `rounds`, `due_items` and `upcoming` counts. Don't use the full `read-db.py` output here — it is well over 100KB.
 
 - `rounds` is today's session, most urgent first and capped at `daily_limits.review_items_per_day`. Each round is `{"group": null, "items": [one id]}` (ask it alone) or `{"group": "article_gender", "items": [up to 6 ids]}` (ask them together, see step 3). A round uses one daily slot.
 - `due_items` holds the details of every item in `rounds`: SM-2 fields, recent `review_history` and, for error patterns, the `mistake` entry with recent `examples`.
@@ -166,7 +166,7 @@ Use the `fluent-db-updater` skill:
 - `errors[]` — only patterns where the learner got it wrong (bumps frequency; an item also in `review_results[]` is graded by its review, not lapsed twice)
 - `focus_next_session[]` — the 2-3 items with lowest quality this session
 
-Save exchange to `/results/fluent-review-session-{NNN}.md` for later analysis.
+Save exchange to `{results_dir}/fluent-review-session-{NNN}.md` (`computed.results_dir` from `read-db.py`) for later analysis.
 
 ## Examples
 

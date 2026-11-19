@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fluent_paths import data_dir, force_utf8_io  # noqa: E402
+from fluent_paths import data_dir, force_utf8_io, results_dir  # noqa: E402
 from sr_groups import build_rounds  # noqa: E402
 
 force_utf8_io()
@@ -167,6 +167,8 @@ def main():
         "next_session_id": next_session_id(sessions),
         "streak_active": streak_active,
         "days_since_last_session": days_since,
+        "data_dir": str(DATA_DIR),
+        "results_dir": str(results_dir()),
     }
     if args.due:
         result = due_view(databases, computed, queue)

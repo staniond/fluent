@@ -37,7 +37,9 @@ Outputs a single JSON object:
     "due_review_items": ["vocab_dag", ...],
     "next_session_id": "session-005",
     "streak_active": true,
-    "days_since_last_session": 1
+    "days_since_last_session": 1,
+    "data_dir": "/home/me/fluent/data",
+    "results_dir": "/home/me/fluent/results"
   }
 }
 ```
