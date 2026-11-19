@@ -43,3 +43,6 @@ temp/
 
 # Local Claude Code notes (personal, per machine)
 CLAUDE.local.md
+
+# Per-machine Claude Code settings (permissions, FLUENT_* paths)
+.claude/settings.local.json
