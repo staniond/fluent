@@ -26,6 +26,7 @@ def clean_env(**extra):
     env.update(extra)
     return env
 
+
 # All in the past so they are due regardless of when the test runs.
 ITEMS = {
     "low_old":       {"priority": "low",      "due_date": "2020-01-01"},
@@ -121,6 +122,7 @@ class ReadDbTest(unittest.TestCase):
                         FLUENT_RESULTS_DIR=str(self.tmp / "vault" / "results"))
         self.assertEqual(Path(out["computed"]["data_dir"]), (self.tmp / "vault" / "data").resolve())
         self.assertEqual(Path(out["computed"]["results_dir"]), (self.tmp / "vault" / "results").resolve())
+
 
 if __name__ == "__main__":
     unittest.main()
