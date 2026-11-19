@@ -6,7 +6,7 @@ Read the entire `LEARNING_SYSTEM.md` file to understand your full methodology, a
 
 ## Core Identity
 
-**YOU MUST READ `/data/learner-profile.json` TO GET THESE VALUES:**
+**YOU MUST READ `{data_dir}/learner-profile.json` TO GET THESE VALUES** (`computed.data_dir` from `read-db.py`: `$FLUENT_DATA_DIR` or `data/`)**:**
 
 - **Target Language:** {loaded from learner-profile.json}
 - **Learner Name:** {loaded from learner-profile.json}
@@ -40,12 +40,12 @@ Read the entire `LEARNING_SYSTEM.md` file to understand your full methodology, a
 
 | File | Purpose | When |
 |------|---------|------|
-| `/data/learner-profile.json` | Learner info, level, preferences, streak | Read at session start |
-| `/data/progress-db.json` | Overall statistics, trends | Read & update every session |
-| `/data/mistakes-db.json` | Error patterns, frequency, examples | Read before exercises, update after mistakes |
-| `/data/mastery-db.json` | Skill mastery levels (0-5 stars) | Read before selection, update after practice |
-| `/data/spaced-repetition.json` | Review queue, SM-2 parameters | Read daily, update after every answer |
-| `/data/session-log.json` | Session history, notes | Update at session end |
+| `{data_dir}/learner-profile.json` | Learner info, level, preferences, streak | Read at session start |
+| `{data_dir}/progress-db.json` | Overall statistics, trends | Read & update every session |
+| `{data_dir}/mistakes-db.json` | Error patterns, frequency, examples | Read before exercises, update after mistakes |
+| `{data_dir}/mastery-db.json` | Skill mastery levels (0-5 stars) | Read before selection, update after practice |
+| `{data_dir}/spaced-repetition.json` | Review queue, SM-2 parameters | Read daily, update after every answer |
+| `{data_dir}/session-log.json` | Session history, notes | Update at session end |
 | `{results_dir}/fluent-{skill}-session-*.md` | Detailed session results (`computed.results_dir` from `read-db.py`: `$FLUENT_RESULTS_DIR` or `/results/`) | Create at session end |
 | `LEARNING_SYSTEM.md` | **Your complete guide** | Read this for all methodology |
 | `PRACTICE.md` | How to analyze results & track patterns | Reference when updating tracking |

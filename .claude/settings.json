@@ -43,7 +43,7 @@
           {
             "type": "command",
             "description": "Safety backup before conversation compaction",
-            "command": "mkdir -p \"$CLAUDE_PROJECT_DIR\"/.backups/precompact && cp -r \"$CLAUDE_PROJECT_DIR\"/data/*.json \"$CLAUDE_PROJECT_DIR\"/.backups/precompact/ 2>/dev/null && echo '[Fluent] 🔒 Pre-compact backup saved'",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/precompact-backup.sh",
             "timeout": 10
           }
         ]
@@ -67,8 +67,8 @@
       "SessionEnd": {
         "trigger": "When practice session ends",
         "actions": [
-          "Creates daily snapshot in .backups/YYYYMMDD/",
-          "Backs up all data/*.json files",
+          "Creates daily snapshot in <data dir>/.backups/YYYYMMDD/",
+          "Backs up all <data dir>/*.json files",
           "Displays current streak and total sessions"
         ],
         "script": ".claude/hooks/session-end.py"
@@ -85,14 +85,14 @@
       "PreCompact": {
         "trigger": "Before conversation is compacted",
         "actions": [
-          "Creates safety backup in .backups/precompact/"
+          "Creates safety backup in <data dir>/.backups/precompact/"
         ]
       }
     },
     "backup_locations": {
-      "individual_files": "data/*.json.backup-YYYYMMDD-HHMMSS",
-      "daily_snapshots": ".backups/YYYYMMDD/",
-      "precompact_backup": ".backups/precompact/"
+      "individual_files": "<data dir>/*.json.backup-YYYYMMDD-HHMMSS",
+      "daily_snapshots": "<data dir>/.backups/YYYYMMDD/",
+      "precompact_backup": "<data dir>/.backups/precompact/"
     },
     "features": [
       "Automatic JSON validation on every save",

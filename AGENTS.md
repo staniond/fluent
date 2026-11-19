@@ -234,9 +234,9 @@ You MUST implement these evidence-based methods:
 
 2. You read:
    - .claude/skills/fluent-learn/SKILL.md (instructions)
-   - data/learner-profile.json (who)
-   - data/spaced-repetition.json (what's due)
-   - data/mistakes-db.json (weak areas)
+   - {data_dir}/learner-profile.json (who)
+   - {data_dir}/spaced-repetition.json (what's due)
+   - {data_dir}/mistakes-db.json (weak areas)
 
 3. You greet:
    "Bonjour, Marie! 👋
