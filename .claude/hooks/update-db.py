@@ -200,6 +200,23 @@ def calculate_sm2(item: dict, quality: int) -> dict:
     }
 
 
+# Minimum interval_days for 1..5 stars. With a typical EF (~2.5) each correct
+# review earns one star: 1 day, 6 days, ~15, ~38, ~95.
+MASTERY_INTERVAL_THRESHOLDS = (1, 6, 14, 30, 90)
+
+
+def mastery_from_interval(item: dict) -> int:
+    """Stars 0-5 derived from the SM-2 state, so they rise and fall with it.
+
+    0 = new or just failed (repetitions == 0), then one star per interval
+    threshold reached.
+    """
+    if item.get("repetitions", 0) == 0:
+        return 0
+    interval = item.get("interval_days", 1)
+    return sum(interval >= t for t in MASTERY_INTERVAL_THRESHOLDS)
+
+
 # Quality recorded when a known error pattern recurs outside a review.
 ERROR_LAPSE_QUALITY = 2
 
@@ -209,14 +226,14 @@ def compute_priority(item: dict) -> str:
 
     critical: failed twice or more in a row
     high:     failed last time, or a leech (easiness factor below 1.8)
-    low:      established (mastery >= 3 or interval >= 21 days)
+    low:      established (mastery >= 3, i.e. interval >= 14 days)
     medium:   everything else
     """
     if item.get("consecutive_incorrect", 0) >= 2:
         return "critical"
     if item.get("last_quality", 3) < 3 or item.get("easiness_factor", 2.5) < 1.8:
         return "high"
-    if item.get("mastery_level", 0) >= 3 or item.get("interval_days", 1) >= 21:
+    if item.get("mastery_level", 0) >= 3:
         return "low"
     return "medium"
 
@@ -238,12 +255,7 @@ def apply_review(item: dict, quality: int, today: str, score=None, source=None):
     else:
         item["consecutive_incorrect"] = item.get("consecutive_incorrect", 0) + 1
         item["consecutive_correct"] = 0
-    # Mastery: rough map from repetitions and quality (clamped 0..5)
-    current = item.get("mastery_level", 0)
-    if item["repetitions"] >= 5 and item["consecutive_correct"] >= 3:
-        item["mastery_level"] = min(5, max(current, 3))
-    elif item["repetitions"] >= 2 and item["consecutive_correct"] >= 1 and quality >= 4:
-        item["mastery_level"] = min(5, current + 1)
+    item["mastery_level"] = mastery_from_interval(item)
     item["priority"] = compute_priority(item)
     entry = {"date": today, "quality": quality}
     if score is not None:
@@ -579,6 +591,8 @@ def update_spaced_repetition(sr: dict, session: dict):
     tom = tomorrow(today)
     week_end = date_plus_days(today, 7)
     for item_id, item in items.items():
+        # Re-derive every item's stars (also migrates legacy stored values)
+        item["mastery_level"] = mastery_from_interval(item)
         due = item.get("due_date", today)
         if due <= today:
             sr["review_queue"]["today"].append(item_id)
@@ -615,11 +629,15 @@ def sync_mistakes_from_reviews(mistakes: dict, sr: dict, session: dict):
         pat["consecutive_incorrect"] = 0
         pat["last_reviewed"] = today
 
-    # Keep next_review aligned with the SM-2 schedule for every tracked pattern
+    # Keep next_review and mastery aligned with the SM-2 state for every
+    # tracked pattern (fluent-learn/fluent-vocab pick weak patterns by mastery)
     for pid, pat in patterns.items():
-        due = items.get(pid, {}).get("due_date")
-        if due:
-            pat["next_review"] = due
+        item = items.get(pid)
+        if item is None:
+            continue
+        if item.get("due_date"):
+            pat["next_review"] = item["due_date"]
+        pat["mastery_level"] = item.get("mastery_level", 0)
 
 
 def update_session_log(log: dict, session: dict, streak: int):

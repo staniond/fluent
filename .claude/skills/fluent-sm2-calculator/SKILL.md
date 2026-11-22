@@ -44,7 +44,7 @@ if quality >= 3:   # correct
     elif repetitions == 1:
         interval = 6
     else:
-        interval = round(previous_interval * easiness_factor)
+        interval = ceil(previous_interval * easiness_factor)
     repetitions += 1
 else:              # incorrect
     interval = 1
@@ -62,16 +62,25 @@ EF_new = max(1.3, EF_new)
 
 ### 4. Update mastery level
 
-Track `consecutive_correct` and `consecutive_incorrect` per item:
+Mastery (0-5 stars) is not stored state of its own — it is derived from the item's SM-2 state after every update, so it rises and falls with the schedule:
 
 ```
-if consecutive_correct >= 5:
-    mastery_level = min(5, mastery_level + 1)
-    consecutive_correct = 0
-elif consecutive_incorrect >= 3:
-    mastery_level = max(0, mastery_level - 1)
-    consecutive_incorrect = 0
+if repetitions == 0:          # new, or just failed
+    mastery_level = 0
+else:
+    mastery_level = number of thresholds (1, 6, 14, 30, 90) that interval_days reaches
 ```
+
+| Stars | Interval | Meaning |
+|-------|----------|---------|
+| 0 | — (repetitions = 0) | new or just failed |
+| 1 | 1-5 days | recalled once |
+| 2 | 6-13 days | learning, about a week |
+| 3 | 14-29 days | strong, 2+ weeks |
+| 4 | 30-89 days | 1+ month |
+| 5 | 90+ days | mastered, long-term memory |
+
+With a typical EF (~2.5) every correct review earns one star (1 → 6 → ~15 → ~38 → ~95 days); hard items with a low EF climb more slowly. A miss drops the item to 0 stars together with its interval.
 
 ### 5. Update per-item fields
 
@@ -82,7 +91,7 @@ After each answer, the item in `spaced-repetition.json` must have:
 - `repetitions` — incremented or reset
 - `consecutive_correct` / `consecutive_incorrect` — one incremented, the other reset
 - `total_reviews` — incremented
-- `mastery_level` — possibly changed
+- `mastery_level` — re-derived from `repetitions` and `interval_days`
 - `due_date` — `today + interval_days` (YYYY-MM-DD)
 - `last_reviewed` — today
 
@@ -114,11 +123,11 @@ EOF
 
 ## Examples
 
-See `.claude/references/sm2-worked-examples.md` for 4 worked examples covering: correct answer (regular case), wrong answer (reset + EF drop), 5th consecutive correct (mastery bump), 3rd consecutive wrong (mastery drop). Each example shows the full before/after state.
+See `.claude/references/sm2-worked-examples.md` for 4 worked examples covering: correct answer (regular case), wrong answer (reset + EF drop), long interval (mastery bump), wrong answer (mastery drop to 0). Each example shows the full before/after state.
 
 Quick version:
 
-- Correct, q=4: `interval = round(prev * EF)`, `repetitions += 1`, EF barely moves.
+- Correct, q=4: `interval = ceil(prev * EF)`, `repetitions += 1`, EF barely moves.
 - Wrong, q<3: `interval = 1`, `repetitions = 0`, EF drops sharply, item stays in today's queue.
 
 ## Critical Rules

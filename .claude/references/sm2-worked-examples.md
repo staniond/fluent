@@ -11,7 +11,7 @@ if quality >= 3:
     repetitions += 1
     if repetitions == 1: interval = 1
     elif repetitions == 2: interval = 6
-    else: interval = round(previous_interval * easiness_factor)
+    else: interval = ceil(previous_interval * easiness_factor)
 else:
     repetitions = 0
     interval = 1
@@ -20,7 +20,7 @@ EF_new = EF + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02))
 EF_new = max(1.3, EF_new)
 ```
 
-Mastery transitions use `consecutive_correct >= 5` → +1 level, `consecutive_incorrect >= 3` → -1 level.
+Mastery is derived, not counted: `mastery_level = 0` if `repetitions == 0`, otherwise the number of thresholds `(1, 6, 14, 30, 90)` that `interval_days` reaches. See the table in the `fluent-sm2-calculator` skill.
 
 ## Score → Quality mapping
 
@@ -46,9 +46,10 @@ Before:
 
 After:
 - `repetitions = 3`
-- `interval_days = round(6 * 2.5) = 15`
+- `interval_days = ceil(6 * 2.5) = 15`
 - `EF = 2.5 + (0.1 - 1 * (0.08 + 1 * 0.02)) = 2.5 + 0 = 2.5`
-- `consecutive_correct = 2` (no mastery change yet)
+- `consecutive_correct = 2`
+- `mastery_level = 3` (interval 15 ≥ 14)
 - `due_date = today + 15`
 - Queue: `later` (interval > 7)
 
@@ -70,10 +71,11 @@ After:
 - `EF = 2.3 + (0.1 - 4 * (0.08 + 4 * 0.02)) = 2.3 - 0.54 = 1.76`
 - `consecutive_correct = 0`
 - `consecutive_incorrect = 1`
+- `mastery_level = 0` (repetitions reset)
 - `due_date = today + 1`
 - Queue: stays in `today` for immediate re-practice
 
-## Example 3 — fifth consecutive correct, mastery bump
+## Example 3 — long interval, mastery bump
 
 **Item:** "omdat word order" grammar rule.
 **Score:** 10/10 → quality = 5.
@@ -87,13 +89,14 @@ Before:
 
 After:
 - `repetitions = 5`
-- `interval_days = round(14 * 2.8) = 39`
+- `interval_days = ceil(14 * 2.8) = 40`
 - `EF = 2.8 + (0.1 - 0 * ...) = 2.9`
-- `consecutive_correct = 5` → **mastery_level = 4**, `consecutive_correct` resets to 0
-- `due_date = today + 39`
+- `consecutive_correct = 5`
+- **mastery_level = 4** (interval 40 ≥ 30)
+- `due_date = today + 40`
 - Queue: `later`
 
-## Example 4 — third consecutive wrong, mastery drop
+## Example 4 — wrong answer, mastery drop
 
 **Item:** `formal_informal_confusion` error pattern.
 **Score:** 2/10 → quality = 1.
@@ -103,13 +106,14 @@ Before:
 - `repetitions = 1`
 - `easiness_factor = 1.6`
 - `consecutive_incorrect = 2`
-- `mastery_level = 2`
+- `mastery_level = 1`
 
 After:
 - `repetitions = 0`
 - `interval_days = 1`
 - `EF = 1.6 + (0.1 - 4 * 0.16) = 1.6 - 0.54 = 1.3` (floored)
-- `consecutive_incorrect = 3` → **mastery_level = 1**, `consecutive_incorrect` resets to 0
+- `consecutive_incorrect = 3`
+- **mastery_level = 0** (repetitions reset; it climbs back as the interval grows)
 - `due_date = today + 1`
 - Queue: `today` (immediate re-practice)
 

@@ -143,13 +143,14 @@ Include this in each session summary:
 ## 🎯 Spaced Repetition Strategy
 
 ### Mastery Levels
-Assign each error pattern a mastery level:
-- **0 stars:** New error, seen once
-- **1 star:** Seen 2-3 times, not corrected
-- **2 stars:** Student corrected once, but still makes mistake
-- **3 stars:** Student corrects most times, occasional slip
-- **4 stars:** Rarely makes this mistake
-- **5 stars:** Mastered, no errors in last 5 attempts
+Each error pattern's mastery level is derived from its SM-2 review interval
+(`update-db.py` computes it — don't set it by hand):
+- **0 stars:** New error, or just made again
+- **1 star:** Recalled correctly once (interval 1-5 days)
+- **2 stars:** Interval 6-13 days, still consolidating
+- **3 stars:** Interval 14-29 days, occasional slip at most
+- **4 stars:** Interval 30-89 days, rarely makes this mistake
+- **5 stars:** Interval 90+ days, mastered
 
 ### Review Scheduling
 Based on mastery level:

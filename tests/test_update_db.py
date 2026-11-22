@@ -524,5 +524,82 @@ class UpdateDbSmokeTest(unittest.TestCase):
                 self.assertEqual(after, before)
 
 
+    # --- Mastery derived from SM-2 interval ---
+
+    def test_perfect_reviews_climb_one_star_each_up_to_five(self):
+        # Regression: stars used to freeze at 3 once repetitions reached 5.
+        # Fixture vocab_dag: repetitions=1, interval=1 (1 star).
+        expected = [(6, 2), (16, 3), (44, 4), (124, 5), (360, 5)]
+        dates = ["2026-04-25", "2026-05-01", "2026-05-17", "2026-06-29", "2026-10-28"]
+        for n, (date, (interval, stars)) in enumerate(zip(dates, expected)):
+            proc = self._run(self._second_session(
+                session_id=f"session-02{n}", date=date,
+                review_results=[{"item_id": "vocab_dag", "score": 10}]))
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+            dag = self._load("spaced-repetition.json")["items"]["vocab_dag"]
+            with self.subTest(review=n + 1):
+                self.assertEqual(dag["interval_days"], interval)
+                self.assertEqual(dag["mastery_level"], stars)
+
+    def test_miss_drops_mastery_to_zero(self):
+        sr = self._load("spaced-repetition.json")
+        sr["items"]["vocab_dag"].update(interval_days=40, repetitions=4, mastery_level=4)
+        (self.tmp / "data" / "spaced-repetition.json").write_text(json.dumps(sr))
+        self.assertEqual(self._run(self._second_session(
+            review_results=[{"item_id": "vocab_dag", "score": 2}])).returncode, 0)
+        dag = self._load("spaced-repetition.json")["items"]["vocab_dag"]
+        self.assertEqual(dag["mastery_level"], 0)
+        self.assertEqual(dag["priority"], "high")
+
+    def test_ungraded_items_mastery_rederived(self):
+        # Stored legacy values are overwritten on every run, graded or not.
+        sr = self._load("spaced-repetition.json")
+        sr["items"]["vocab_dag"].update(interval_days=32, repetitions=4, mastery_level=1)
+        sr["items"]["vocab_oud"] = dict(sr["items"]["vocab_dag"], id="vocab_oud",
+                                        interval_days=1, repetitions=0, mastery_level=5)
+        (self.tmp / "data" / "spaced-repetition.json").write_text(json.dumps(sr))
+        self.assertEqual(self._run(self._second_session()).returncode, 0)
+        items = self._load("spaced-repetition.json")["items"]
+        self.assertEqual(items["vocab_dag"]["mastery_level"], 4)
+        self.assertEqual(items["vocab_oud"]["mastery_level"], 0)
+
+    def test_error_pattern_mastery_mirrored_to_mistakes_db(self):
+        self.assertEqual(self._run(SESSION_PAYLOAD).returncode, 0)
+        self.assertEqual(
+            self._load("mistakes-db.json")["error_patterns"]["verb_spreek"]["mastery_level"], 0)
+        # Two correct reviews: interval 1 then 6 -> 2 stars, in both DBs
+        for sid, date in (("session-003", "2026-04-25"), ("session-004", "2026-04-26")):
+            self.assertEqual(self._run(self._second_session(
+                session_id=sid, date=date,
+                review_results=[{"item_id": "verb_spreek", "score": 10}])).returncode, 0)
+        sr_item = self._load("spaced-repetition.json")["items"]["verb_spreek"]
+        pat = self._load("mistakes-db.json")["error_patterns"]["verb_spreek"]
+        self.assertEqual(sr_item["mastery_level"], 2)
+        self.assertEqual(pat["mastery_level"], 2)
+
+
+class MasteryFromIntervalTest(unittest.TestCase):
+    """Unit test of the interval -> stars mapping."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("update_db", SCRIPT)
+        cls.mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.mod)
+
+    def test_boundaries(self):
+        f = self.mod.mastery_from_interval
+        cases = [(0, 1, 0), (0, 200, 0),  # repetitions=0 -> always 0
+                 (1, 1, 1), (2, 5, 1), (2, 6, 2), (3, 13, 2), (3, 14, 3),
+                 (4, 29, 3), (4, 30, 4), (5, 89, 4), (5, 90, 5), (9, 400, 5)]
+        for reps, interval, stars in cases:
+            with self.subTest(reps=reps, interval=interval):
+                self.assertEqual(f({"repetitions": reps, "interval_days": interval}), stars)
+
+    def test_missing_fields_default_to_zero(self):
+        self.assertEqual(self.mod.mastery_from_interval({}), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

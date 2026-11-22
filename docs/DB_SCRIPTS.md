@@ -157,8 +157,13 @@ Everything else is optional; omitted fields do not update.
   item is due tomorrow again. Repeats within one session lapse it once.
 - Each graded item's `priority` is recomputed: `critical` after 2+ misses in
   a row, `high` after a miss or with easiness factor < 1.8, `low` once
-  mastery ≥ 3 or interval ≥ 21 days, otherwise `medium`. `read-db.py` lists
+  mastery ≥ 3 (interval ≥ 14 days), otherwise `medium`. `read-db.py` lists
   due items by priority, then most overdue first.
+- Every SR item's `mastery_level` (0–5 stars) is re-derived from its SM-2
+  state on each run: 0 while `repetitions == 0` (new or just failed),
+  otherwise one star per `interval_days` threshold reached (1, 6, 14, 30, 90
+  days). Error patterns in `mistakes-db` mirror their SR item's value.
+  Stored values are overwritten, so legacy counts migrate automatically.
 - New SR items get a `group` (review group, see `.claude/hooks/sr_groups.py`):
   the entry's own `group` if given (string, or `null` to stay ungrouped),
   otherwise the first matching rule. Existing items without the field are

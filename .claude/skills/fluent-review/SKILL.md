@@ -202,7 +202,7 @@ Learner: "the door"
 >
 > **Type:** grammar_rule
 > **Last reviewed:** 14 days ago
-> **Current mastery:** ⭐⭐⭐⭐☆
+> **Current mastery:** ⭐⭐⭐☆☆
 >
 > **Complete:** "Ik schrijf u omdat ik ____ kan komen." (reason: can't come)
 
@@ -214,7 +214,7 @@ Learner: "niet"
 >
 > **Score: 10/10** 🎯
 >
-> (Logged: quality=5 → `interval_days = round(14 * EF)`, queue: `later`. `consecutive_correct` = 5, mastery → 5 ⭐⭐⭐⭐⭐.)
+> (Logged: quality=5 → `interval_days = ceil(14 * EF)`, queue: `later`. With EF 2.6 → 37 days, mastery → 4 ⭐⭐⭐⭐☆.)
 
 ## Critical Rules
 
@@ -228,8 +228,10 @@ Learner: "niet"
 
 Tell the learner if they ask:
 
-- 1 day — new or struggling items
-- 2-3 days — learning, building strength
-- 1 week — getting comfortable
-- 2+ weeks — strong, maintenance only
-- 1+ month — mastered, long-term memory
+Stars are derived from the interval (see `fluent-sm2-calculator`):
+
+- 1 day — new or struggling items (0-1 ⭐)
+- ~1 week — learning, building strength (2 ⭐)
+- 2+ weeks — strong, maintenance only (3 ⭐)
+- 1+ month — getting very solid (4 ⭐)
+- 3+ months — mastered, long-term memory (5 ⭐)

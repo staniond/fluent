@@ -262,7 +262,7 @@ function updateSpacedRepetition(item_id, performance_score) {
         } else if (item.repetitions == 2) {
             item.interval_days = 6;
         } else {
-            item.interval_days = Math.round(item.interval_days * item.easiness_factor);
+            item.interval_days = Math.ceil(item.interval_days * item.easiness_factor);
         }
     }
 
@@ -273,12 +273,11 @@ function updateSpacedRepetition(item_id, performance_score) {
     // 6. Calculate next review date
     item.due_date = add_days(today, item.interval_days);
 
-    // 7. Update mastery level based on consecutive correct
-    if (item.consecutive_correct >= 5) {
-        item.mastery_level = Math.min(5, item.mastery_level + 1);
-    } else if (item.consecutive_incorrect >= 3) {
-        item.mastery_level = Math.max(0, item.mastery_level - 1);
-    }
+    // 7. Derive mastery (0-5 stars) from the SM-2 state:
+    //    0 = new or just failed; then 1 star per interval threshold reached
+    //    (1, 6, 14, 30, 90 days)
+    item.mastery_level = item.repetitions == 0 ? 0
+        : [1, 6, 14, 30, 90].filter(t => item.interval_days >= t).length;
 
     // 8. Save back to spaced-repetition.json
     save_item(item);

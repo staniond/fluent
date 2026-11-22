@@ -2,6 +2,25 @@
 
 All notable changes to Fluent will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- Spaced-repetition `mastery_level` (0–5 stars) is now derived from the SM-2
+  state instead of counted separately: 0 while `repetitions == 0`, then one
+  star per interval threshold (1, 6, 14, 30, 90 days). Previously stars never
+  dropped after a miss and froze once `repetitions` reached 5, so a card
+  answered perfectly every time stayed at 3 stars forever. `update-db.py`
+  re-derives every item on each run (migrating stored values) and mirrors the
+  value into `mistakes-db` error patterns, which `/fluent-learn` and
+  `/fluent-vocab` use to pick weak patterns. `low` priority now means
+  mastery ≥ 3 (interval ≥ 14 days) instead of mastery ≥ 3 or interval ≥ 21.
+
+### Fixed
+
+- SM-2 docs and skills said the interval grows by `round(interval × EF)`;
+  `update-db.py` uses `ceil`. Docs and worked examples now match the code.
+
 ## [0.3.0] — 2026-06-15
 
 ### Added
